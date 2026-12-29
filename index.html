@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MMDE Aanachamayam | Uniform Procurement Tracker & Request Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#0B3D3B',
+            peacock: '#115E59',
+            kasavu: '#D4AF37',
+            kasavuDark: '#B8860B',
+            ivory: '#FAF8F3',
+            ivoryCard: '#FFFFFF',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F3;
+      color: #1A2E2D;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* Traditional Kerala Kasavu Gold Border Accent */
+    .kasavu-border {
+      height: 8px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #D4AF37 0px,
+          #D4AF37 16px,
+          #0B3D3B 16px,
+          #0B3D3B 20px,
+          #F3DE8A 20px,
+          #F3DE8A 28px,
+          #B8860B 28px,
+          #B8860B 34px
+        );
+    }
+
+    .kasavu-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 4px 20px -4px rgba(11, 61, 59, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kasavu-card:hover {
+      box-shadow: 0 8px 28px -6px rgba(11, 61, 59, 0.11);
+    }
+
+    .hero-pattern {
+      background-color: #0B3D3B;
+      background-image:
+        radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px),
+        linear-gradient(135deg, #0B3D3B 0%, #115E59 60%, #0D4B47 100%);
+      background-size: 22px 22px, 100% 100%;
+    }
+
+    /* Smooth tab fade-in */
+    .tab-pane {
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle scrollbar for tables */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1ECE0;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #C9B26B;
+      border-radius: 999px;
+    }
+
+    /* Radio card active style */
+    input[type="radio"].willing-radio:checked + .willing-card {
+      border-color: #115E59;
+      background-color: #ECFDF5;
+      box-shadow: 0 0 0 2px rgba(17, 94, 89, 0.2);
+    }
+    input[type="radio"].not-willing-radio:checked + .not-willing-card {
+      border-color: #BE123C;
+      background-color: #FFF1F2;
+      box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Traditional Kasavu Top Border -->
+  <div class="kasavu-border w-full"></div>
+
+  <!-- Executive Festival Header -->
+  <header class="hero-pattern text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Branding -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-kasavu to-kasavuDark flex items-center justify-center shadow-md shrink-0 text-emeraldDeep">
+            <i class="fa-solid fa-crown text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200">Dubai • Thrissur Pooram Edition</span>
+              <span id="live-status-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                Live Sync
+              </span>
+            </div>
+            <h1 class="font-display text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white">
+              MMDE Aanachamayam <span class="text-kasavu">Uniform Portal</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Quick Header Actions -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button onclick="switchTab('submit')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-kasavu to-kasavuDark text-emeraldDeep font-bold text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>New Request</span>
+          </button>
+          <button onclick="exportToCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-kasavu/40 font-semibold text-sm backdrop-blur transition">
+            <i class="fa-solid fa-file-excel text-amber-300"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 mt-4 pt-3 border-t border-white/15 overflow-x-auto custom-scroll pb-1">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab active-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Live Dashboard</span>
+        </button>
+        <button data-tab="submit" onclick="switchTab('submit')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Submit Request</span>
+        </button>
+        <button data-tab="tracker" onclick="switchTab('tracker')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Willing Tracker</span>
+          <span id="badge-willing" class="px-1.5 py-0.5 text-[11px] rounded-full bg-kasavu/25 text-amber-200 font-bold">76</span>
+        </button>
+        <button data-tab="not-willing" onclick="switchTab('not-willing')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-ban"></i>
+          <span>Not Willing</span>
+          <span id="badge-not-willing" class="px-1.5 py-0.5 text-[11px] rounded-full bg-white/15 text-white font-bold">9</span>
+        </button>
+        <button data-tab="duplicates" onclick="switchTab('duplicates')" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-clone"></i>
+          <span>Duplicates</span>
+          <span id="badge-duplicates" class="px-1.5 py-0.5 text-[11px] rounded-full bg-white/15 text-white font-bold">9</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Loading Overlay -->
+    <div id="loading-banner" class="hidden mb-6 kasavu-card rounded-2xl p-4 flex items-center gap-3 text-peacock">
+      <i class="fa-solid fa-spinner fa-spin text-kasavuDark text-xl"></i>
+      <span class="text-sm font-semibold">Synchronizing live procurement dataset...</span>
+    </div>
+
+    <!-- ======================================================
+         TAB 1: LIVE DASHBOARD (DEFAULT)
+    ======================================================= -->
+    <section id="tab-dashboard" class="tab-pane space-y-6">
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Total Confirmed Units -->
+        <div class="kasavu-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-16 h-16 bg-peacock/5 rounded-bl-full"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Confirmed Units</span>
+            <span class="w-8 h-8 rounded-lg bg-peacock/10 text-peacock flex items-center justify-center text-sm">
+              <i class="fa-solid fa-shirt"></i>
+            </span>
+          </div>
+          <div id="kpi-units" class="text-2xl sm:text-3xl font-extrabold text-emeraldDeep">76</div>
+          <p id="kpi-raw-sub" class="text-xs text-slate-500 mt-1">Out of 94 total submissions</p>
+        </div>
+
+        <!-- Total Value AED -->
+        <div class="kasavu-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-16 h-16 bg-kasavu/10 rounded-bl-full"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Value</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-kasavuDark flex items-center justify-center text-sm">
+              <i class="fa-solid fa-coins"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emeraldDeep">
+            <span class="text-sm font-bold text-slate-500">AED</span> <span id="kpi-total-value">4,890</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Adults 65 • Kids 55</p>
+        </div>
+
+        <!-- Total Paid -->
+        <div class="kasavu-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-emerald-600">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Paid</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700">
+            <span class="text-sm font-bold">AED</span> <span id="kpi-paid-value">195</span>
+          </div>
+          <p id="kpi-paid-count" class="text-xs text-emerald-700/80 font-medium mt-1">3 Paid Orders</p>
+        </div>
+
+        <!-- Total Unpaid -->
+        <div class="kasavu-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-rose-500">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Total Unpaid</span>
+            <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-clock"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-rose-700">
+            <span class="text-sm font-bold">AED</span> <span id="kpi-unpaid-value">4,695</span>
+          </div>
+          <p id="kpi-unpaid-count" class="text-xs text-rose-600 font-medium mt-1">73 Pending Orders</p>
+        </div>
+
+        <!-- Collection Rate -->
+        <div class="kasavu-card rounded-2xl p-4 sm:p-5 col-span-2 lg:col-span-1 bg-gradient-to-br from-emeraldDeep to-peacock text-white border-kasavu/40">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Collection Rate</span>
+            <i class="fa-solid fa-chart-line text-kasavu"></i>
+          </div>
+          <div id="kpi-rate" class="text-2xl sm:text-3xl font-extrabold text-white">3.99%</div>
+          <div class="w-full h-2 bg-white/15 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpi-rate-bar" class="h-full bg-gradient-to-r from-kasavu to-amber-300 rounded-full transition-all duration-500" style="width: 3.99%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Breakdown Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="kasavu-card rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-peacock border border-teal-200 mb-2">
+              <i class="fa-solid fa-person"></i> Adult Men
+            </span>
+            <div class="text-2xl font-extrabold text-emeraldDeep"><span id="cat-men-qty">60</span> <span class="text-sm font-semibold text-slate-500">units</span></div>
+            <p class="text-xs text-slate-500 mt-0.5">AED 65 / item • Total: <strong class="text-emeraldDeep" id="cat-men-amt">AED 3,900</strong></p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 text-peacock flex items-center justify-center text-xl">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+        </div>
+
+        <div class="kasavu-card rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-kasavuDark border border-amber-200 mb-2">
+              <i class="fa-solid fa-person-dress"></i> Adult Ladies
+            </span>
+            <div class="text-2xl font-extrabold text-emeraldDeep"><span id="cat-ladies-qty">11</span> <span class="text-sm font-semibold text-slate-500">units</span></div>
+            <p class="text-xs text-slate-500 mt-0.5">AED 65 / item • Total: <strong class="text-emeraldDeep" id="cat-ladies-amt">AED 715</strong></p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-kasavuDark flex items-center justify-center text-xl">
+            <i class="fa-solid fa-spa"></i>
+          </div>
+        </div>
+
+        <div class="kasavu-card rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+              <i class="fa-solid fa-child-reaching"></i> Kids Uniforms
+            </span>
+            <div class="text-2xl font-extrabold text-emeraldDeep"><span id="cat-kids-qty">5</span> <span class="text-sm font-semibold text-slate-500">units</span></div>
+            <p class="text-xs text-slate-500 mt-0.5">AED 55 / item • Total: <strong class="text-emeraldDeep" id="cat-kids-amt">AED 275</strong></p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-children"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Bar Chart: Size Breakdown -->
+        <div class="kasavu-card rounded-2xl p-5 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-lg font-bold text-emeraldDeep">Size Distribution & Order Value</h2>
+              <p class="text-xs text-slate-500">Live count of confirmed uniforms by shirt size</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-ivory text-peacock text-xs font-bold border border-kasavu/30">Live</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="sizeChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart: Payment & Response Overview -->
+        <div class="kasavu-card rounded-2xl p-5 flex flex-col justify-between gap-6">
+          <div>
+            <h2 class="font-display text-lg font-bold text-emeraldDeep">Payment Status</h2>
+            <p class="text-xs text-slate-500 mb-3">Collected vs Pending (AED)</p>
+            <div class="relative h-44 w-full flex items-center justify-center">
+              <canvas id="paymentChart"></canvas>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-kasavu/20">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Response Overview</h3>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-200/60">
+                <div id="ov-willing" class="text-lg font-extrabold text-emerald-700">76</div>
+                <div class="text-[10px] font-bold text-emerald-700/80 uppercase">Willing</div>
+              </div>
+              <div class="bg-rose-50 rounded-xl p-2 border border-rose-200/60">
+                <div id="ov-not-willing" class="text-lg font-extrabold text-rose-700">9</div>
+                <div class="text-[10px] font-bold text-rose-700/80 uppercase">Declined</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-2 border border-amber-200/60">
+                <div id="ov-duplicates" class="text-lg font-extrabold text-amber-700">9</div>
+                <div class="text-[10px] font-bold text-amber-700/80 uppercase">Duplicates</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Size Summary Table -->
+      <div class="kasavu-card rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-kasavu/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg font-bold text-emeraldDeep">Detailed Size Breakdown Summary</h2>
+            <p class="text-xs text-slate-500">Consolidated procurement sheet ready for vendor order placement</p>
+          </div>
+          <button onclick="switchTab('tracker')" class="text-xs font-bold text-peacock hover:text-kasavuDark flex items-center gap-1">
+            View Individual Orders <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ivory text-emeraldDeep text-xs font-bold uppercase tracking-wider border-b border-kasavu/25">
+                <th class="py-3 px-5">Shirt Size</th>
+                <th class="py-3 px-5">Target Group</th>
+                <th class="py-3 px-5 text-right">Unit Price (AED)</th>
+                <th class="py-3 px-5 text-center">Order Qty</th>
+                <th class="py-3 px-5 text-right">Total Amount (AED)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot class="bg-emeraldDeep text-white font-bold text-sm">
+              <tr>
+                <td colspan="3" class="py-3.5 px-5 uppercase tracking-wider text-amber-200">Grand Total (Confirmed Orders)</td>
+                <td id="summary-total-qty" class="py-3.5 px-5 text-center text-lg">76</td>
+                <td id="summary-total-amt" class="py-3.5 px-5 text-right text-lg text-kasavu">AED 4,890</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 2: NEW REQUEST SUBMISSION
+    ======================================================= -->
+    <section id="tab-submit" class="tab-pane hidden">
+      <div class="max-w-2xl mx-auto">
+        <!-- Confirmation Receipt (shown after submit) -->
+        <div id="receipt-card" class="hidden kasavu-card rounded-3xl p-6 sm:p-8 mb-6 bg-gradient-to-br from-emerald-50 to-white border-2 border-emerald-400 text-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-emeraldDeep">Request Recorded Successfully!</h3>
+          <p id="receipt-subtitle" class="text-sm text-slate-600 mt-1">Added to live procurement sheet.</p>
+
+          <div class="mt-5 bg-white rounded-2xl border border-emerald-200 p-4 text-left grid grid-cols-2 gap-3 text-sm max-w-md mx-auto">
+            <div><span class="text-slate-400 text-xs block">Assigned SL No</span><strong id="rec-sl" class="text-emeraldDeep text-lg">#77</strong></div>
+            <div><span class="text-slate-400 text-xs block">Estimated Amount</span><strong id="rec-amt" class="text-peacock text-lg">AED 65</strong></div>
+            <div class="col-span-2"><span class="text-slate-400 text-xs block">Name</span><strong id="rec-name" class="text-emeraldDeep">-</strong></div>
+            <div><span class="text-slate-400 text-xs block">Size</span><strong id="rec-size" class="text-emeraldDeep">-</strong></div>
+            <div><span class="text-slate-400 text-xs block">Status</span><strong id="rec-status" class="text-emerald-700">-</strong></div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a id="rec-wa-share" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Share on WhatsApp
+            </a>
+            <button onclick="resetSubmissionForm()" class="px-5 py-2.5 rounded-xl bg-ivory hover:bg-amber-50 text-emeraldDeep border border-kasavu/40 font-bold text-sm transition">
+              Submit Another
+            </button>
+            <button onclick="switchTab('tracker')" class="px-5 py-2.5 rounded-xl bg-emeraldDeep text-white font-bold text-sm transition">
+              View Live Tracker
+            </button>
+          </div>
+        </div>
+
+        <!-- Request Form Card -->
+        <div id="form-card" class="kasavu-card rounded-3xl overflow-hidden">
+          <div class="hero-pattern px-6 py-5 text-white">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200">Live Continuation Form</span>
+            <h2 class="font-display text-2xl font-bold mt-0.5">Uniform Request Submission</h2>
+            <p class="text-xs text-emerald-100/90 mt-1">New requests automatically continue the live Excel dataset and update KPIs immediately.</p>
+          </div>
+
+          <form id="request-form" class="p-6 sm:p-8 space-y-5">
+            <!-- Full Name -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-emeraldDeep mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+              <input type="text" id="f-name" required placeholder="e.g., Arjun Krishnan" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-peacock focus:ring-2 focus:ring-peacock/20 outline-none text-sm font-medium bg-ivory/40" />
+            </div>
+
+            <!-- Mobile & WhatsApp -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-emeraldDeep mb-1.5">Mobile No (UAE) <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">+971</span>
+                  <input type="tel" id="f-mobile" required placeholder="5XXXXXXXX" class="w-full pl-14 pr-4 py-3 rounded-xl border border-slate-200 focus:border-peacock focus:ring-2 focus:ring-peacock/20 outline-none text-sm font-medium bg-ivory/40" />
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-emeraldDeep">WhatsApp No</label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-peacock cursor-pointer">
+                    <input type="checkbox" id="f-same-wa" checked class="rounded text-peacock focus:ring-peacock" />
+                    Same as Mobile
+                  </label>
+                </div>
+                <input type="tel" id="f-whatsapp" placeholder="5XXXXXXXX or 91..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-peacock focus:ring-2 focus:ring-peacock/20 outline-none text-sm font-medium bg-slate-50" readonly />
+              </div>
+            </div>
+
+            <!-- Category & Dynamic Price -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold uppercase tracking-wider text-emeraldDeep">Category <span class="text-rose-500">*</span></label>
+                <span id="dynamic-price-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-kasavuDark border border-amber-300">
+                  AED 65 / item
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="category" value="Men" checked class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-peacock peer-checked:bg-teal-50 peer-checked:text-peacock transition">
+                    <i class="fa-solid fa-person text-lg mb-1 block"></i>
+                    <div class="text-xs font-bold">Adult Men</div>
+                    <div class="text-[10px] text-slate-500">AED 65</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="category" value="Ladies" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-kasavuDark peer-checked:bg-amber-50 peer-checked:text-kasavuDark transition">
+                    <i class="fa-solid fa-person-dress text-lg mb-1 block"></i>
+                    <div class="text-xs font-bold">Adult Ladies</div>
+                    <div class="text-[10px] text-slate-500">AED 65</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="category" value="Kids" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 transition">
+                    <i class="fa-solid fa-child text-lg mb-1 block"></i>
+                    <div class="text-xs font-bold">Kids</div>
+                    <div class="text-[10px] text-slate-500">AED 55</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Shirt Size -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-emeraldDeep mb-1.5">Shirt Size <span class="text-rose-500">*</span></label>
+              <select id="f-size" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-peacock focus:ring-2 focus:ring-peacock/20 outline-none text-sm font-semibold bg-ivory/40">
+                <option value="XS">XS (Adult)</option>
+                <option value="S">S (Adult)</option>
+                <option value="M">M (Adult)</option>
+                <option value="L" selected>L (Adult)</option>
+                <option value="XL">XL (Adult)</option>
+                <option value="XXL">XXL (Adult)</option>
+                <option value="XXXL">XXXL (Adult)</option>
+              </select>
+            </div>
+
+            <!-- Willingness to Purchase -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-emeraldDeep mb-2">Willingness to Purchase <span class="text-rose-500">*</span></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="willing" value="Yes" checked class="sr-only willing-radio" />
+                  <div class="willing-card p-3.5 rounded-xl border border-slate-200 transition flex items-center gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-xl shrink-0"></i>
+                    <div>
+                      <div class="text-sm font-bold text-emeraldDeep">Yes, I agree</div>
+                      <div class="text-[11px] text-slate-500">Confirm uniform purchase</div>
+                    </div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="willing" value="No" class="sr-only not-willing-radio" />
+                  <div class="not-willing-card p-3.5 rounded-xl border border-slate-200 transition flex items-center gap-3">
+                    <i class="fa-solid fa-circle-xmark text-rose-600 text-xl shrink-0"></i>
+                    <div>
+                      <div class="text-sm font-bold text-emeraldDeep">No, not willing</div>
+                      <div class="text-[11px] text-slate-500">Log under Not Willing</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Coordinator Payment Status (Optional) -->
+            <div id="payment-status-group" class="bg-ivory rounded-xl p-4 border border-kasavu/25 flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emeraldDeep">Payment Status</div>
+                <div class="text-[11px] text-slate-500">Leave as Unpaid if paying later</div>
+              </div>
+              <select id="f-payment" class="px-3.5 py-2 rounded-lg border border-kasavu/40 bg-white text-sm font-bold text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-kasavu">
+                <option value="Unpaid">Pending / Unpaid</option>
+                <option value="Paid">Already Paid</option>
+              </select>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emeraldDeep to-peacock hover:brightness-110 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <i class="fa-solid fa-paper-plane text-kasavu"></i>
+              <span>Submit Uniform Request</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 3: PROCUREMENT TRACKER (WILLING TO PURCHASE)
+    ======================================================= -->
+    <section id="tab-tracker" class="tab-pane hidden space-y-4">
+      <!-- Filter Toolbar -->
+      <div class="kasavu-card rounded-2xl p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="search-input" placeholder="Search Name, Mobile, WhatsApp, SL No..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-peacock focus:ring-2 focus:ring-peacock/20 outline-none text-sm bg-ivory/40" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-size" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white text-emeraldDeep outline-none">
+            <option value="All">All Sizes</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+            <option value="XXXL">XXXL</option>
+            <option value="6 Years / 26 Size">6 Years / 26 Size</option>
+            <option value="8 Years">8 Years</option>
+            <option value="10 Years">10 Years</option>
+            <option value="12 Years">12 Years</option>
+            <option value="14 Years">14 Years</option>
+          </select>
+          <select id="filter-category" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white text-emeraldDeep outline-none">
+            <option value="All">All Categories</option>
+            <option value="Men">Adult Men</option>
+            <option value="Ladies">Adult Ladies</option>
+            <option value="Kids">Kids</option>
+          </select>
+          <select id="filter-payment" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white text-emeraldDeep outline-none">
+            <option value="All">All Payments</option>
+            <option value="Paid">Paid Only</option>
+            <option value="Unpaid">Unpaid Only</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tracker Table -->
+      <div class="kasavu-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-3 bg-ivory border-b border-kasavu/20 flex items-center justify-between text-xs font-bold text-emeraldDeep">
+          <span>Showing <span id="tracker-showing-count">76</span> Confirmed Orders</span>
+          <span class="text-slate-500 font-medium hidden sm:inline">Click any payment badge to toggle Paid / Unpaid instantly</span>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-white text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 w-16">SL</th>
+                <th class="py-3 px-4">Name</th>
+                <th class="py-3 px-4">Mobile No</th>
+                <th class="py-3 px-4">WhatsApp</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Shirt Size</th>
+                <th class="py-3 px-4 text-right">Price</th>
+                <th class="py-3 px-4 text-center">Payment Status</th>
+                <th class="py-3 px-4 text-center w-16">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 4: NOT WILLING (9+)
+    ======================================================= -->
+    <section id="tab-not-willing" class="tab-pane hidden">
+      <div class="kasavu-card rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-kasavu/20 flex items-center justify-between">
+          <div>
+            <h2 class="font-display text-lg font-bold text-emeraldDeep">Not Willing to Purchase</h2>
+            <p class="text-xs text-slate-500">Team members who opted out of the dresscode procurement</p>
+          </div>
+          <span id="nw-count-pill" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">9 Records</span>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-ivory text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-kasavu/20">
+                <th class="py-3 px-5 w-16">SL</th>
+                <th class="py-3 px-5">Name</th>
+                <th class="py-3 px-5">Mobile No</th>
+                <th class="py-3 px-5">WhatsApp No</th>
+                <th class="py-3 px-5">Size Submitted</th>
+              </tr>
+            </thead>
+            <tbody id="not-willing-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TAB 5: DUPLICATES (9+)
+    ======================================================= -->
+    <section id="tab-duplicates" class="tab-pane hidden">
+      <div class="kasavu-card rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-kasavu/20 flex items-center justify-between">
+          <div>
+            <h2 class="font-display text-lg font-bold text-emeraldDeep">Duplicate Submissions</h2>
+            <p class="text-xs text-slate-500">Flagged matching entries excluded from total confirmed billing</p>
+          </div>
+          <span id="dup-count-pill" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">9 Records</span>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[520px]">
+            <thead>
+              <tr class="bg-ivory text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-kasavu/20">
+                <th class="py-3 px-5 w-16">SL</th>
+                <th class="py-3 px-5">Name</th>
+                <th class="py-3 px-5">Mobile No</th>
+                <th class="py-3 px-5">Shirt Size</th>
+                <th class="py-3 px-5">Status</th>
+              </tr>
+            </thead>
+            <tbody id="duplicates-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-kasavu/25 bg-white py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>MMDE Aanachamayam</strong> • Live Uniform Procurement Portal (Baseline: Mmde Uniform_29Dec26.xlsx)</span>
+      <span class="text-peacock font-semibold"><i class="fa-solid fa-shield-halved mr-1"></i>Real-time Sync Active</span>
+    </div>
+  </footer>
+
+  <!-- Custom Duplicate Warning Modal -->
+  <div id="duplicate-modal" class="fixed inset-0 z-50 hidden bg-emeraldDeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-kasavu/40">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-3">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="font-display text-xl font-bold text-emeraldDeep">Possible Duplicate Detected</h3>
+      <p class="text-sm text-slate-600 mt-1.5" id="dup-modal-text">
+        An existing confirmed order matches this Mobile No and Shirt Size.
+      </p>
+      <div class="mt-5 flex flex-col gap-2.5">
+        <button id="dup-add-extra-btn" class="w-full py-2.5 rounded-xl bg-peacock hover:bg-emeraldDeep text-white font-bold text-sm transition">
+          Confirm as Extra / Family Order (Willing)
+        </button>
+        <button id="dup-log-duplicate-btn" class="w-full py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition">
+          Log Under Duplicates Sheet Instead
+        </button>
+        <button onclick="closeDuplicateModal()" class="w-full py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-semibold text-xs transition">
+          Cancel & Review Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-emeraldDeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-rose-200">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-3">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <h3 class="font-display text-xl font-bold text-emeraldDeep">Remove Order?</h3>
+      <p id="delete-modal-text" class="text-sm text-slate-600 mt-1">Are you sure you want to remove this record from the live tracker?</p>
+      <div class="mt-5 flex gap-2.5">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">Cancel</button>
+        <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-emeraldDeep text-white text-sm font-semibold shadow-xl border border-kasavu/50 flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-kasavu"></i>
+    <span id="toast-msg">Updated!</span>
+  </div>
+
+  <!-- ======================================================
+       APPLICATION LOGIC + FIREBASE PERSISTENCE
+  ======================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------------- SEED DATA (EXACT FROM Mmde Uniform_29Dec26.xlsx) ----------------
+    const LADIES_NAMES = new Set([
+      "Drishya Sethu", "Lakshmi Mohan", "Athira hareesh", "Reshmi Chechi", "Mumthas", "Anju Renjith"
+    ]);
+
+    function inferCategory(name, size) {
+      if (size.includes("Years") || size.includes("26 Size")) return "Kids";
+      if (LADIES_NAMES.has(name.trim())) return "Ladies";
+      return "Men";
+    }
+
+    function getUnitPrice(size, category) {
+      if (category === "Kids" || size.includes("Years") || size.includes("26 Size")) return 55;
+      return 65;
+    }
+
+    const RAW_WILLING = `
+1|Jagath Nayak|543306828|544753373|XL|Unpaid
+2|Santosh Kannanganatt|507631457|507631457|M|Unpaid
+3|MAHESH K R|522565202|522565203|S|Unpaid
+4|Abhishek Pratheep|501411582|501411582|L|Unpaid
+5|Renjith chandran|589300971|589300971|L|Unpaid
+6|Manesh Sadanandan Kumramkandath|502752525|502752525|L|Paid
+7|Ajith Kalappurakkal|554212379|527403449|XL|Unpaid
+8|Deepak Mohan|524672010|524672010|L|Unpaid
+9|ASWIN|501388980|918921592690|M|Unpaid
+10|Sanoopsasi|558924024|558924024|XL|Unpaid
+11|ASWINKRISHNA|564202683|564202683|L|Unpaid
+12|SWAPNIL CS|564843662|564843662|L|Unpaid
+13|Aneesh Thomas|502865896|502865896|XL|Unpaid
+14|SIJEESH PULLARKATT SIVAN|566428142|566428142|M|Unpaid
+15|Ramachandran (chandhu )|503151754|503151754|L|Unpaid
+16|Adarsh Vs|525942350|525942350|M|Unpaid
+17|Hareesh kumar|525975903|561794550|XL|Unpaid
+18|Drishya Sethu|527901294|527901294|XS|Unpaid
+19|Nidhin Janardhanan|558454704|558454704|M|Unpaid
+20|Vanish Vasudevan|544492016|544492016|S|Unpaid
+21|Roopesh Nair|526684470|526684470|XL|Unpaid
+22|Lakshmi Mohan|562004560|562004560|XL|Unpaid
+23|Athira hareesh|589414856|589414856|L|Unpaid
+24|Sreerag c|502744087|502744087|XXXL|Unpaid
+25|Vishnu anand|555966718|555966718|XL|Unpaid
+26|SUMEESH RAVEENDRAN|559294394|559294394|XL|Unpaid
+27|Sajith Sundareshan|565898216|565898216|XL|Unpaid
+28|REHMAN|507439960|507439960|XXL|Unpaid
+29|Vineeth|553038853|553038853|XL|Unpaid
+30|Jayakrishnan T D|565809860|565809860|XL|Unpaid
+31|Dinesh|563538239|563538239|L|Unpaid
+32|Reghunath.p|544072838|544072838|XXXL|Unpaid
+33|Sufeer pallath|526427801|526427801|S|Unpaid
+34|Avinash Ks|556460750|556460750|M|Paid
+35|Rashid|528650265|528650265|XL|Unpaid
+36|Shabeer|557977646|557977646|XXL|Unpaid
+37|Shahadpbasheer|565068703|918606767161|M|Unpaid
+38|Rajesh Rajan|528033698|528033698|M|Unpaid
+39|Ashidhosh|541957204|917204501346|L|Unpaid
+40|Adithyan|555487462|555487462|M|Unpaid
+41|Yadhukrishna|528361619|528361619|XXL|Unpaid
+42|Suryadas MS|509736516|563860377|M|Unpaid
+43|RANIL C R|542444837|542444837|L|Unpaid
+44|AJISH ASHOKAN|557319866|557319866|L|Unpaid
+45|Sayanth Ps|568065801|568065801|M|Unpaid
+46|Abhijith|569552865|569552865|XL|Unpaid
+47|Aswanth|547745315|547745315|XL|Unpaid
+48|SANGEETH|509259063|509259063|M|Unpaid
+49|Vishnudas|553188293|553188293|XXL|Unpaid
+50|VISHNU BABU|567694088|567694088|L|Paid
+51|Vishnu Prasad|582427584|582427584|XL|Unpaid
+52|Santhosh|551926578|551926578|XL|Unpaid
+53|Sidharth M S|556497179|556497179|L|Unpaid
+54|Sudev|544875022|544875022|L|Unpaid
+55|Sreejith Hari|522570474|522570474|XXL|Unpaid
+56|Prasad Vijayan|564776599|564776599|L|Unpaid
+57|Agni|503054858|919207478802|S|Unpaid
+58|Vijeesh|505894296|505894296|XXXL|Unpaid
+59|Reshmi Chechi|585457900|585457900|XXL|Unpaid
+60|Reshmi Chechi|585457900|585457900|XXL|Unpaid
+61|Reshmi Chechi|585457900|585457900|XL|Unpaid
+62|Reshmi Chechi|585457900|585457900|L|Unpaid
+63|Reshmi Chechi|585457900|585457900|L|Unpaid
+64|Reshmi Chechi|585457900|585457900|S|Unpaid
+65|Adhidev|561794550|561794550|6 Years / 26 Size|Unpaid
+66|Jayakrishan - Son|565809860|565809860|8 Years|Unpaid
+67|Nidhish|503279351|503279351|L|Unpaid
+68|Shahrukh|557977646|557977646|M|Unpaid
+69|Mabrook|557977646|557977646|XS|Unpaid
+70|Mumthas|557977646|557977646|XXL|Unpaid
+71|Shihab|503160943|503160943|XXL|Unpaid
+72|Mysal|503460126|503460126|XXL|Unpaid
+73|Anju Renjith|589300971|589300971|L|Unpaid
+74|Renjith chandran - kid|589300971|589300971|14 Years|Unpaid
+75|Renjith chandran - kid|589300971|589300971|8 Years|Unpaid
+76|Renjith chandran - kid|589300971|589300971|6 Years / 26 Size|Unpaid
+`.trim();
+
+    const RAW_NOT_WILLING = `
+1|Abhay Ramesh|507542078|0507542078|XXL
+2|ABILASH ABI|551784193|0551784193|L
+3|Archana Chandran|567507217|0567507217|XL
+4|Shiril Balan|556428814|0556428814|M
+5|Sonulal ponnarassery Sunilkumar|521034370|00971521034370 / 918111822801|S
+6|Gouri Nair|507542078|00919745173909|L
+7|Umesh U|528339503|0528339503|XXL
+8|Sreelakshmi Raju|507540196|0507540196|M
+9|Anu Chinnan|506382312|0506382312|L
+`.trim();
+
+    const RAW_DUPLICATES = `
+1|Abhishek Pratheep|501411582|L
+2|Renjith chandran|589300971|L
+3|MAHESH K R|522565202|S
+4|Ramachandran(chandu)|503151754|L
+5|Ajith kalappurakkal|554212379|XL
+6|MAHESH K R|522565202|S
+7|Vanish Vasudevan|544492016|S
+8|Sayanth Ps|568068501|M
+9|SWAPNIL CS|564843662|L
+`.trim();
+
+    function buildSeedRecords() {
+      const records = [];
+      RAW_WILLING.split("\n").forEach((line) => {
+        const [sl, name, mobile, whatsapp, size, paymentStatus] = line.split("|");
+        const category = inferCategory(name, size);
+        records.push({
+          id: `W-${sl}`,
+          type: "Willing",
+          sl: Number(sl),
+          name,
+          mobile,
+          whatsapp,
+          size,
+          category,
+          unitPrice: getUnitPrice(size, category),
+          paymentStatus: paymentStatus || "Unpaid",
+          createdAt: Date.now() + Number(sl),
+        });
+      });
+
+      RAW_NOT_WILLING.split("\n").forEach((line) => {
+        const [sl, name, mobile, whatsapp, size] = line.split("|");
+        records.push({
+          id: `NW-${sl}`,
+          type: "NotWilling",
+          sl: Number(sl),
+          name,
+          mobile,
+          whatsapp,
+          size,
+          category: inferCategory(name, size),
+          unitPrice: 0,
+          paymentStatus: "N/A",
+          createdAt: Date.now() + 100 + Number(sl),
+        });
+      });
+
+      RAW_DUPLICATES.split("\n").forEach((line) => {
+        const [sl, name, mobile, size] = line.split("|");
+        records.push({
+          id: `DUP-${sl}`,
+          type: "Duplicate",
+          sl: Number(sl),
+          name,
+          mobile,
+          whatsapp: mobile,
+          size,
+          category: inferCategory(name, size),
+          unitPrice: 0,
+          paymentStatus: "Duplicate",
+          createdAt: Date.now() + 200 + Number(sl),
+        });
+      });
+      return records;
+    }
+
+    // ---------------- STATE ----------------
+    let allRecords = [];
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useFirebase = false;
+    let appId = typeof __app_id !== "undefined" ? __app_id : "mmde-aanachamayam";
+    let pendingSubmission = null;
+    let pendingDeleteId = null;
+
+    let sizeChartInstance = null;
+    let paymentChartInstance = null;
+
+    // ---------------- INIT FIREBASE OR FALLBACK ----------------
+    async function initApp() {
+      const loadingBanner = document.getElementById("loading-banner");
+      loadingBanner.classList.remove("hidden");
+
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          useFirebase = true;
+
+          const colRef = collection(db, "artifacts", appId, "public", "data", "uniform_orders");
+
+          // Check if empty -> seed exact baseline
+          const snap = await getDocs(colRef);
+          if (snap.empty) {
+            const seedData = buildSeedRecords();
+            const batch = writeBatch(db);
+            seedData.forEach((rec) => {
+              batch.set(doc(colRef, rec.id), rec);
+            });
+            await batch.commit();
+          }
+
+          // Live listener (Rule 2: no orderBy/where; Rule 3: guarded)
+          if (currentUser) {
+            onSnapshot(
+              colRef,
+              (snapshot) => {
+                allRecords = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                renderAll();
+                loadingBanner.classList.add("hidden");
+              },
+              (err) => {
+                console.error("Firestore snapshot error:", err);
+                fallbackToInMemory();
+                loadingBanner.classList.add("hidden");
+              }
+            );
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn("Firebase unavailable, running in local live mode:", err);
+      }
+
+      fallbackToInMemory();
+      loadingBanner.classList.add("hidden");
+    }
+
+    function fallbackToInMemory() {
+      useFirebase = false;
+      allRecords = buildSeedRecords();
+      const pill = document.getElementById("live-status-pill");
+      pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Interactive Demo Mode`;
+      renderAll();
+    }
+
+    // ---------------- RENDER ALL ----------------
+    function renderAll() {
+      const willing = allRecords.filter((r) => r.type === "Willing").sort((a, b) => a.sl - b.sl);
+      const notWilling = allRecords.filter((r) => r.type === "NotWilling").sort((a, b) => a.sl - b.sl);
+      const duplicates = allRecords.filter((r) => r.type === "Duplicate").sort((a, b) => a.sl - b.sl);
+
+      // Update badges
+      document.getElementById("badge-willing").textContent = willing.length;
+      document.getElementById("badge-not-willing").textContent = notWilling.length;
+      document.getElementById("badge-duplicates").textContent = duplicates.length;
+      document.getElementById("ov-willing").textContent = willing.length;
+      document.getElementById("ov-not-willing").textContent = notWilling.length;
+      document.getElementById("ov-duplicates").textContent = duplicates.length;
+      document.getElementById("nw-count-pill").textContent = `${notWilling.length} Records`;
+      document.getElementById("dup-count-pill").textContent = `${duplicates.length} Records`;
+
+      // KPIs
+      const totalUnits = willing.length;
+      const totalValue = willing.reduce((acc, r) => acc + Number(r.unitPrice || 0), 0);
+      const paidOrders = willing.filter((r) => r.paymentStatus === "Paid");
+      const paidValue = paidOrders.reduce((acc, r) => acc + Number(r.unitPrice || 0), 0);
+      const unpaidOrders = willing.filter((r) => r.paymentStatus !== "Paid");
+      const unpaidValue = unpaidOrders.reduce((acc, r) => acc + Number(r.unitPrice || 0), 0);
+      const rate = totalValue > 0 ? ((paidValue / totalValue) * 100).toFixed(2) : "0.00";
+
+      document.getElementById("kpi-units").textContent = totalUnits;
+      document.getElementById("kpi-raw-sub").textContent = `Out of ${allRecords.length} total submissions`;
+      document.getElementById("kpi-total-value").textContent = totalValue.toLocaleString();
+      document.getElementById("kpi-paid-value").textContent = paidValue.toLocaleString();
+      document.getElementById("kpi-paid-count").textContent = `${paidOrders.length} Paid Order${paidOrders.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-unpaid-value").textContent = unpaidValue.toLocaleString();
+      document.getElementById("kpi-unpaid-count").textContent = `${unpaidOrders.length} Pending Order${unpaidOrders.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-rate").textContent = `${rate}%`;
+      document.getElementById("kpi-rate-bar").style.width = `${Math.min(100, Number(rate))}%`;
+
+      // Categories
+      const men = willing.filter((r) => r.category === "Men");
+      const ladies = willing.filter((r) => r.category === "Ladies");
+      const kids = willing.filter((r) => r.category === "Kids");
+      document.getElementById("cat-men-qty").textContent = men.length;
+      document.getElementById("cat-men-amt").textContent = `AED ${men.reduce((s, r) => s + r.unitPrice, 0).toLocaleString()}`;
+      document.getElementById("cat-ladies-qty").textContent = ladies.length;
+      document.getElementById("cat-ladies-amt").textContent = `AED ${ladies.reduce((s, r) => s + r.unitPrice, 0).toLocaleString()}`;
+      document.getElementById("cat-kids-qty").textContent = kids.length;
+      document.getElementById("cat-kids-amt").textContent = `AED ${kids.reduce((s, r) => s + r.unitPrice, 0).toLocaleString()}`;
+
+      renderSummaryTableAndCharts(willing, paidValue, unpaidValue);
+      renderTrackerTable(willing);
+      renderNotWillingTable(notWilling);
+      renderDuplicatesTable(duplicates);
+    }
+
+    const SIZE_ORDER = [
+      "XS", "S", "M", "L", "XL", "XXL", "XXXL",
+      "6 Years / 26 Size", "8 Years", "10 Years", "12 Years", "14 Years"
+    ];
+
+    function renderSummaryTableAndCharts(willing, paidValue, unpaidValue) {
+      const counts = {};
+      willing.forEach((r) => {
+        if (!counts[r.size]) {
+          counts[r.size] = { qty: 0, price: r.unitPrice, total: 0, isKid: r.category === "Kids" };
+        }
+        counts[r.size].qty += 1;
+        counts[r.size].total += r.unitPrice;
+      });
+
+      const sizes = SIZE_ORDER.filter((s) => counts[s]);
+      Object.keys(counts).forEach((s) => { if (!sizes.includes(s)) sizes.push(s); });
+
+      const tbody = document.getElementById("summary-table-body");
+      tbody.innerHTML = sizes
+        .map((sz) => {
+          const item = counts[sz];
+          const groupBadge = item.isKid
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Kids</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-peacock border border-teal-200">Adult</span>`;
+          return `
+            <tr class="hover:bg-ivory/70 transition">
+              <td class="py-3 px-5 font-bold text-emeraldDeep">${sz}</td>
+              <td class="py-3 px-5">${groupBadge}</td>
+              <td class="py-3 px-5 text-right text-slate-600 font-medium">${item.price}</td>
+              <td class="py-3 px-5 text-center font-extrabold text-emeraldDeep">${item.qty}</td>
+              <td class="py-3 px-5 text-right font-bold text-peacock">AED ${item.total.toLocaleString()}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      document.getElementById("summary-total-qty").textContent = willing.length;
+      document.getElementById("summary-total-amt").textContent = `AED ${willing.reduce((s, r) => s + r.unitPrice, 0).toLocaleString()}`;
+
+      // Bar Chart
+      const ctxBar = document.getElementById("sizeChart").getContext("2d");
+      if (sizeChartInstance) sizeChartInstance.destroy();
+      sizeChartInstance = new Chart(ctxBar, {
+        type: "bar",
+        data: {
+          labels: sizes,
+          datasets: [{
+            label: "Order Qty",
+            data: sizes.map((s) => counts[s].qty),
+            backgroundColor: sizes.map((s) => (counts[s].isKid ? "#D4AF37" : "#115E59")),
+            borderRadius: 8,
+            borderSkipped: false,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const sz = sizes[ctx.dataIndex];
+                  return ` ${counts[sz].qty} units (AED ${counts[sz].total.toLocaleString()})`;
+                },
+              },
+            },
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(11,61,59,0.06)" } },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+
+      // Doughnut Chart
+      const ctxDonut = document.getElementById("paymentChart").getContext("2d");
+      if (paymentChartInstance) paymentChartInstance.destroy();
+      paymentChartInstance = new Chart(ctxDonut, {
+        type: "doughnut",
+        data: {
+          labels: ["Paid (AED)", "Unpaid (AED)"],
+          datasets: [{
+            data: [paidValue, unpaidValue],
+            backgroundColor: ["#059669", "#E11D48"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF",
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "68%",
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } },
+          },
+        },
+      });
+    }
+
+    function formatWaLink(num) {
+      const clean = String(num || "").replace(/\D/g, "");
+      if (!clean) return "#";
+      const full = clean.length === 9 && clean.startsWith("5") ? `971${clean}` : clean;
+      return `https://wa.me/${full}`;
+    }
+
+    function renderTrackerTable(willing) {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const sz = document.getElementById("filter-size").value;
+      const cat = document.getElementById("filter-category").value;
+      const pay = document.getElementById("filter-payment").value;
+
+      const filtered = willing.filter((r) => {
+        if (sz !== "All" && r.size !== sz) return false;
+        if (cat !== "All" && r.category !== cat) return false;
+        if (pay !== "All" && r.paymentStatus !== pay) return false;
+        if (q) {
+          const hay = `${r.sl} ${r.name} ${r.mobile} ${r.whatsapp} ${r.size}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("tracker-showing-count").textContent = filtered.length;
+      const tbody = document.getElementById("tracker-table-body");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400 font-medium">No matching orders found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((r) => {
+          const isPaid = r.paymentStatus === "Paid";
+          const payBadge = isPaid
+            ? `<button onclick="togglePayment('${r.id}')" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-300 transition"><i class="fa-solid fa-check mr-1"></i>Paid</button>`
+            : `<button onclick="togglePayment('${r.id}')" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition"><i class="fa-solid fa-clock mr-1"></i>Unpaid</button>`;
+
+          const catColor = r.category === "Kids" ? "bg-emerald-50 text-emerald-700" : r.category === "Ladies" ? "bg-amber-50 text-kasavuDark" : "bg-teal-50 text-peacock";
+
+          return `
+            <tr class="hover:bg-ivory/70 transition">
+              <td class="py-3 px-4 font-bold text-slate-500">#${r.sl}</td>
+              <td class="py-3 px-4 font-bold text-emeraldDeep">${r.name}</td>
+              <td class="py-3 px-4 text-slate-600 font-mono text-xs">${r.mobile}</td>
+              <td class="py-3 px-4">
+                <a href="${formatWaLink(r.whatsapp)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-mono text-xs font-semibold">
+                  <i class="fa-brands fa-whatsapp text-emerald-500 text-sm"></i>${r.whatsapp}
+                </a>
+              </td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${catColor}">${r.category}</span></td>
+              <td class="py-3 px-4 font-semibold text-emeraldDeep">${r.size}</td>
+              <td class="py-3 px-4 text-right font-bold text-emeraldDeep">AED ${r.unitPrice}</td>
+              <td class="py-3 px-4 text-center">${payBadge}</td>
+              <td class="py-3 px-4 text-center">
+                <button onclick="openDeleteModal('${r.id}', '${r.name.replace(/'/g, "\\'")}')" title="Delete Order" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderNotWillingTable(list) {
+      document.getElementById("not-willing-table-body").innerHTML = list
+        .map(
+          (r) => `
+          <tr class="hover:bg-ivory/60">
+            <td class="py-3 px-5 font-bold text-slate-500">#${r.sl}</td>
+            <td class="py-3 px-5 font-semibold text-emeraldDeep">${r.name}</td>
+            <td class="py-3 px-5 font-mono text-xs text-slate-600">${r.mobile}</td>
+            <td class="py-3 px-5 font-mono text-xs text-slate-600">${r.whatsapp}</td>
+            <td class="py-3 px-5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-semibold">${r.size}</span></td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderDuplicatesTable(list) {
+      document.getElementById("duplicates-table-body").innerHTML = list
+        .map(
+          (r) => `
+          <tr class="hover:bg-ivory/60">
+            <td class="py-3 px-5 font-bold text-slate-500">#${r.sl}</td>
+            <td class="py-3 px-5 font-semibold text-emeraldDeep">${r.name}</td>
+            <td class="py-3 px-5 font-mono text-xs text-slate-600">${r.mobile}</td>
+            <td class="py-3 px-5 font-semibold text-emeraldDeep">${r.size}</td>
+            <td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Duplicate</span></td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    // ---------------- ACTIONS ----------------
+    window.togglePayment = async (id) => {
+      const rec = allRecords.find((r) => r.id === id);
+      if (!rec) return;
+      const newStatus = rec.paymentStatus === "Paid" ? "Unpaid" : "Paid";
+      if (useFirebase && currentUser) {
+        const ref = doc(db, "artifacts", appId, "public", "data", "uniform_orders", id);
+        await updateDoc(ref, { paymentStatus: newStatus });
+      } else {
+        rec.paymentStatus = newStatus;
+        renderAll();
+      }
+      showToast(`${rec.name} marked as ${newStatus}`);
+    };
+
+    window.openDeleteModal = (id, name) => {
+      pendingDeleteId = id;
+      document.getElementById("delete-modal-text").textContent = `Remove "${name}" from the live procurement tracker?`;
+      document.getElementById("delete-modal").classList.remove("hidden");
+    };
+    window.closeDeleteModal = () => {
+      pendingDeleteId = null;
+      document.getElementById("delete-modal").classList.add("hidden");
+    };
+    document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
+      if (!pendingDeleteId) return;
+      if (useFirebase && currentUser) {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "uniform_orders", pendingDeleteId));
+      } else {
+        allRecords = allRecords.filter((r) => r.id !== pendingDeleteId);
+        renderAll();
+      }
+      closeDeleteModal();
+      showToast("Record removed");
+    });
+
+    // ---------------- FORM LOGIC ----------------
+    const ADULT_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+    const KIDS_SIZES = ["6 Years / 26 Size", "8 Years", "10 Years", "12 Years", "14 Years"];
+
+    function updateSizeDropdown() {
+      const cat = document.querySelector('input[name="category"]:checked').value;
+      const select = document.getElementById("f-size");
+      const badge = document.getElementById("dynamic-price-badge");
+      const list = cat === "Kids" ? KIDS_SIZES : ADULT_SIZES;
+      select.innerHTML = list.map((s) => `<option value="${s}">${s}</option>`).join("");
+      if (cat !== "Kids") select.value = "L";
+      badge.textContent = cat === "Kids" ? "AED 55 / item" : "AED 65 / item";
+    }
+
+    document.querySelectorAll('input[name="category"]').forEach((el) => el.addEventListener("change", updateSizeDropdown));
+
+    document.getElementById("f-same-wa").addEventListener("change", (e) => {
+      const wa = document.getElementById("f-whatsapp");
+      if (e.target.checked) {
+        wa.value = document.getElementById("f-mobile").value;
+        wa.setAttribute("readonly", true);
+        wa.classList.add("bg-slate-50");
+      } else {
+        wa.removeAttribute("readonly");
+        wa.classList.remove("bg-slate-50");
+        wa.focus();
+      }
+    });
+
+    document.getElementById("f-mobile").addEventListener("input", (e) => {
+      if (document.getElementById("f-same-wa").checked) {
+        document.getElementById("f-whatsapp").value = e.target.value;
+      }
+    });
+
+    document.querySelectorAll('input[name="willing"]').forEach((el) => {
+      el.addEventListener("change", (e) => {
+        document.getElementById("payment-status-group").style.display = e.target.value === "Yes" ? "flex" : "none";
+      });
+    });
+
+    document.getElementById("request-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("f-name").value.trim();
+      const mobile = document.getElementById("f-mobile").value.trim().replace(/\s+/g, "");
+      const sameWa = document.getElementById("f-same-wa").checked;
+      const whatsapp = (sameWa ? mobile : document.getElementById("f-whatsapp").value.trim()) || mobile;
+      const category = document.querySelector('input[name="category"]:checked').value;
+      const size = document.getElementById("f-size").value;
+      const willingVal = document.querySelector('input[name="willing"]:checked').value;
+      const paymentStatus = document.getElementById("f-payment").value;
+
+      const type = willingVal === "Yes" ? "Willing" : "NotWilling";
+      const recordData = { name, mobile, whatsapp, category, size, type, paymentStatus };
+
+      // Smart Duplicate Detection for Willing orders
+      if (type === "Willing") {
+        const match = allRecords.find(
+          (r) => r.type === "Willing" && String(r.mobile).replace(/\D/g, "") === mobile.replace(/\D/g, "") && r.size === size
+        );
+        if (match) {
+          pendingSubmission = recordData;
+          document.getElementById("dup-modal-text").innerHTML = `Found existing confirmed order <strong>#${match.sl} (${match.name})</strong> with mobile <strong>${match.mobile}</strong> and size <strong>${match.size}</strong>. How would you like to proceed?`;
+          document.getElementById("duplicate-modal").classList.remove("hidden");
+          return;
+        }
+      }
+
+      await saveNewRecord(recordData);
+    });
+
+    async function saveNewRecord(data) {
+      const subset = allRecords.filter((r) => r.type === data.type);
+      const nextSl = subset.reduce((max, r) => Math.max(max, Number(r.sl) || 0), 0) + 1;
+      const prefix = data.type === "Willing" ? "W" : data.type === "NotWilling" ? "NW" : "DUP";
+      const unitPrice = data.type === "Willing" ? getUnitPrice(data.size, data.category) : 0;
+
+      const newRec = {
+        id: `${prefix}-${nextSl}-${Date.now().toString().slice(-4)}`,
+        sl: nextSl,
+        type: data.type,
+        name: data.name,
+        mobile: data.mobile,
+        whatsapp: data.whatsapp,
+        category: data.category,
+        size: data.size,
+        unitPrice,
+        paymentStatus: data.type === "Willing" ? data.paymentStatus : data.type === "Duplicate" ? "Duplicate" : "N/A",
+        createdAt: Date.now(),
+      };
+
+      if (useFirebase && currentUser) {
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "uniform_orders", newRec.id), newRec);
+      } else {
+        allRecords.push(newRec);
+        renderAll();
+      }
+
+      showReceipt(newRec);
+      showToast(`Saved as #${newRec.sl} (${newRec.type})`);
+    }
+
+    document.getElementById("dup-add-extra-btn").addEventListener("click", async () => {
+      if (!pendingSubmission) return;
+      const data = { ...pendingSubmission, type: "Willing" };
+      closeDuplicateModal();
+      await saveNewRecord(data);
+    });
+    document.getElementById("dup-log-duplicate-btn").addEventListener("click", async () => {
+      if (!pendingSubmission) return;
+      const data = { ...pendingSubmission, type: "Duplicate" };
+      closeDuplicateModal();
+      await saveNewRecord(data);
+    });
+    window.closeDuplicateModal = () => {
+      pendingSubmission = null;
+      document.getElementById("duplicate-modal").classList.add("hidden");
+    };
+
+    function showReceipt(rec) {
+      document.getElementById("form-card").classList.add("hidden");
+      const rc = document.getElementById("receipt-card");
+      rc.classList.remove("hidden");
+      document.getElementById("rec-sl").textContent = `#${rec.sl}`;
+      document.getElementById("rec-amt").textContent = rec.type === "Willing" ? `AED ${rec.unitPrice}` : "AED 0";
+      document.getElementById("rec-name").textContent = rec.name;
+      document.getElementById("rec-size").textContent = `${rec.size} (${rec.category})`;
+      document.getElementById("rec-status").textContent = rec.type === "Willing" ? `Willing • ${rec.paymentStatus}` : rec.type;
+
+      const msg = encodeURIComponent(
+        `MMDE Aanachamayam Uniform Request Confirmed!\nSL No: #${rec.sl}\nName: ${rec.name}\nCategory: ${rec.category}\nSize: ${rec.size}\nAmount: AED ${rec.unitPrice}\nStatus: ${rec.paymentStatus}`
+      );
+      document.getElementById("rec-wa-share").href = `https://wa.me/?text=${msg}`;
+    }
+
+    window.resetSubmissionForm = () => {
+      document.getElementById("request-form").reset();
+      updateSizeDropdown();
+      document.getElementById("f-same-wa").checked = true;
+      document.getElementById("f-whatsapp").setAttribute("readonly", true);
+      document.getElementById("payment-status-group").style.display = "flex";
+      document.getElementById("receipt-card").classList.add("hidden");
+      document.getElementById("form-card").classList.remove("hidden");
+    };
+
+    // ---------------- EXPORT CSV ----------------
+    window.exportToCSV = () => {
+      const headers = ["Sheet", "SL No", "Name", "Mobile", "WhatsApp", "Category", "Shirt Size", "Unit Price (AED)", "Payment Status"];
+      const rows = allRecords.map((r) => [
+        r.type, r.sl, `"${(r.name || "").replace(/"/g, '""')}"`, r.mobile, r.whatsapp, r.category, `"${r.size}"`, r.unitPrice, r.paymentStatus
+      ]);
+      const csv = [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MMDE_Aanachamayam_Uniform_Live_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exported successfully!");
+    };
+
+    // ---------------- TABS & FILTERS ----------------
+    window.switchTab = (tabId) => {
+      document.querySelectorAll(".tab-pane").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? "nav-tab active-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-kasavu text-emeraldDeep shadow"
+          : "nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-emerald-100 hover:bg-white/10";
+      });
+    };
+
+    ["search-input", "filter-size", "filter-category", "filter-payment"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        const willing = allRecords.filter((r) => r.type === "Willing").sort((a, b) => a.sl - b.sl);
+        renderTrackerTable(willing);
+      });
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    // Boot
+    switchTab("dashboard");
+    initApp();
+  </script>
+</body>
+</html>
